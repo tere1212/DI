@@ -187,7 +187,13 @@ async function send(){
  history.push({role:"user",content:text});
  // Include simulation status as context, while clearly marking it as fictional.
  const state=`[FICTIONAL SIMULATION STATE: engine ${running?"running":"stopped"}, RPM ${Math.round(rpm)}, fuel ${Math.round(fuel)}%, oil pressure ${oil.toFixed(1)} bar, coolant ${Math.round(temp)} C, boost ${boost.toFixed(2)} bar, mood ${mood}/100, oil leak ${leaking?"yes":"no"}, knocking ${knock?"yes":"no"}. These are game values, not real measurements.]`;
- const request=[history[0],{role:"system",content:state},...history.slice(1)];
+const request=[
+    {
+        role: "system",
+        content: history[0].content + "\n\n" + state
+    },
+    ...history.slice(1)
+];
  busy=true;$("send").disabled=true;const out=bubble("Thinking…","bot");out.classList.add("typing");
  try{
   const stream=await ai.chat.completions.create({messages:request,temperature:.82,top_p:.9,max_tokens:240,stream:true});
