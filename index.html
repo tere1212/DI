@@ -1,213 +1,636 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111820">
-<title>1.9 TDI — Diesel Intelligence</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.9 TDI - Diesel Intelligence</title>
 <style>
-:root{--bg:#0b1117;--panel:#131d27;--panel2:#192633;--line:#2a3a49;--text:#e8eef3;--muted:#91a1af;--gold:#e4b64b;--green:#62d69a;--red:#ff6464;--blue:#6cb8e8}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -20%,#263849 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial;min-height:100vh}
-button,input{font:inherit}button{cursor:pointer}
-.top{display:flex;align-items:center;justify-content:space-between;padding:15px clamp(14px,3vw,34px);border-bottom:1px solid var(--line);background:#0b1117d9;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
-.brand{display:flex;gap:12px;align-items:center}.badge{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#f3d16f,#a8751d);color:#171717;display:grid;place-items:center;font-weight:1000;font-size:15px;box-shadow:0 5px 22px #d9a83b33}.brand h1{font-size:17px;margin:0;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
-.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.dot{width:8px;height:8px;border-radius:50%;background:#687785}.dot.on{background:var(--green);box-shadow:0 0 12px var(--green)}
-.layout{max-width:1450px;margin:auto;padding:22px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(330px,.85fr);gap:20px}
-.panel{background:linear-gradient(160deg,#17232e,#101820);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 16px 45px #0003}
-.engine-head{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.eyebrow{font-size:10px;color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-weight:800}.engine-head h2{margin:3px 0 0;font-size:20px}.tag{border:1px solid #536474;border-radius:99px;padding:5px 10px;font-size:11px;color:#c6d1d9}
-.engine-photo{height:235px;position:relative;background:#0d141b;display:flex;align-items:center;justify-content:center;overflow:hidden}.engine-photo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 15px 20px #0009);padding:10px}.photo-shade{position:absolute;inset:auto 0 0;height:65px;background:linear-gradient(transparent,#101820);pointer-events:none}
-.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:15px}.gauge{background:#0c141b;border:1px solid var(--line);border-radius:13px;padding:13px}.gauge-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em}.value{font-size:26px;font-weight:800;margin:8px 0 9px;font-variant-numeric:tabular-nums}.value small{font-size:11px;color:var(--muted);font-weight:500}.bar{height:7px;border-radius:10px;background:#293743;overflow:hidden}.fill{height:100%;width:0;background:var(--green);border-radius:10px;transition:width .15s,background .2s}
-.controls{padding:0 15px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.controlbox{background:#0c141b;border:1px solid var(--line);border-radius:13px;padding:12px}.controlbox label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:8px}.controlbox input{width:100%;accent-color:var(--gold)}.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#202f3b;color:var(--text);padding:10px 13px;border-radius:10px;font-weight:700;font-size:12px}.btn:hover{border-color:var(--gold)}.btn.primary{background:var(--gold);border-color:var(--gold);color:#15191c}.btn.danger{background:#3a2024;border-color:#784047;color:#ffb5b5}.btn:disabled{opacity:.5;cursor:not-allowed}
-.damage{margin:0 15px 15px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#0c141b}.damage h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}#faults{font-size:12px;color:var(--muted);min-height:18px}.fault{color:#ffb5a8}.sim-note{font-size:10px;color:#71818f;padding:0 16px 15px}
-.chatpanel{display:flex;flex-direction:column;min-height:700px}.chat-title{padding:18px 20px;border-bottom:1px solid var(--line)}.chat-title h2{margin:0;font-size:18px}.chat-title p{margin:4px 0 0;color:var(--muted);font-size:12px}
-#chat{padding:18px;display:flex;flex-direction:column;gap:12px;overflow:auto;flex:1;max-height:610px}.msg{max-width:92%;padding:12px 14px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}.msg.bot{align-self:flex-start;background:#1b2a36;border:1px solid #2c4151}.msg.user{align-self:flex-end;background:#665022;color:#fff4d8;border:1px solid #8e7135}.msg.system{align-self:center;background:#18251f;color:#a8d7ba;border:1px solid #294d39;font-size:11px}.typing{color:var(--muted);font-style:italic}
-.quick{display:flex;gap:7px;flex-wrap:wrap;padding:0 16px 12px}.quick button{background:#172530;border:1px solid var(--line);color:#c6d3dd;border-radius:99px;padding:6px 10px;font-size:11px}
-.composer{padding:14px;border-top:1px solid var(--line);display:flex;gap:8px}.composer input{flex:1;min-width:0;background:#0a1117;border:1px solid var(--line);border-radius:11px;padding:13px;color:var(--text);outline:none}.composer input:focus{border-color:var(--gold)}.send{background:var(--gold);border:0;border-radius:11px;padding:0 17px;font-weight:900;color:#161a1e}.foot{padding:0 16px 13px;color:#71818f;font-size:10px}
-@media(max-width:900px){.layout{grid-template-columns:1fr;padding:12px}.chatpanel{min-height:560px}.chatpanel #chat{max-height:480px}}
-@media(max-width:480px){.gauges{grid-template-columns:1fr 1fr}.engine-photo{height:180px}.value{font-size:22px}.controls{grid-template-columns:1fr}.status{font-size:10px}}
+:root {
+  --bg:#080e14;
+  --panel:#121e29;
+  --panel2:#0b151e;
+  --line:#2b3c4b;
+  --text:#eaf1f6;
+  --muted:#91a1af;
+  --gold:#e4b64b;
+  --green:#62d69a;
+  --red:#ff5555;
+  --blue:#6cb8e8;
+}
+*{box-sizing:border-box}
+body {
+ margin:0;background:radial-gradient(ellipse at top,#263b4b,var(--bg) 55%);
+ color:var(--text);font:15px system-ui,Arial,sans-serif;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+header {
+ position:sticky;top:0;z-index:5;
+ display:flex;justify-content:space-between;align-items:center;
+ padding:15px 25px;background:#080e14ed;
+ border-bottom:1px solid var(--line);backdrop-filter:blur(12px);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo {
+ background:linear-gradient(145deg,#ffe18b,#a66c13);
+ color:#171717;padding:12px;border-radius:12px;font-weight:1000;
+}
+h1{font-size:17px;margin:0}
+header small{color:var(--muted);font-size:10px;letter-spacing:2px}
+.status{font-size:12px;color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#687785;margin-right:7px}
+.dot.on{background:var(--green);box-shadow:0 0 12px var(--green)}
+.layout {
+ max-width:1450px;margin:auto;padding:20px;
+ display:grid;grid-template-columns:1.15fr .85fr;gap:18px;
+}
+.panel {
+ background:linear-gradient(150deg,#172633,#101820);
+ border:1px solid var(--line);border-radius:17px;overflow:hidden;
+ box-shadow:0 15px 40px #0005;
+}
+.heading{padding:18px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:10px;color:var(--gold);letter-spacing:3px;font-weight:bold}
+h2{font-size:20px;margin:4px 0}
+.engine-image {
+ height:210px;background:#0a1219;display:grid;place-items:center;
+ overflow:hidden;
+}
+.engine-image img{width:100%;height:100%;object-fit:contain}
+.gauges {
+ display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:13px;
+}
+.gauge{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.gauge label{font-size:10px;color:var(--muted);letter-spacing:1px}
+.value{font-size:24px;font-weight:800;margin:8px 0}
+.bar{height:6px;background:#293945;border-radius:8px;overflow:hidden}
+.fill{height:100%;background:var(--green);width:0%;transition:width .2s}
+.controls{padding:0 13px 13px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{background:var(--panel2);border:1px solid var(--line);padding:12px;border-radius:12px}
+.box label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--gold);margin-top:12px}
+button {
+ background:#20313e;color:var(--text);border:1px solid var(--line);
+ border-radius:9px;padding:9px 12px;font-size:12px;font-weight:bold;
+ margin:3px;
+}
+button:hover{border-color:var(--gold)}
+.primary{background:var(--gold);color:#171717;border-color:var(--gold)}
+.danger{background:#462027;color:#ffbaba;border-color:#82434b}
+.buttons{padding:0 13px 13px;display:flex;flex-wrap:wrap}
+.faults{margin:0 13px 13px;padding:12px;background:var(--panel2);border:1px solid var(--line);border-radius:12px}
+.faults h3{margin:0 0 8px;font-size:12px;color:var(--muted)}
+#faultText{font-size:12px;color:var(--muted)}
+#log{height:120px;overflow:auto;font-size:11px;color:var(--muted);padding:10px 15px}
+.chatpanel{display:flex;flex-direction:column;min-height:700px}
+#chat{padding:15px;display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:570px;flex:1}
+.msg{padding:12px;border-radius:12px;max-width:92%;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{background:#1b2b38;border:1px solid #304758;align-self:flex-start}
+.user{background:#665022;color:#fff4d8;align-self:flex-end}
+.system{background:#18251f;color:#a8d7ba;align-self:center}
+.quick{padding:10px;display:flex;flex-wrap:wrap;gap:4px}
+.quick button{border-radius:30px;font-size:11px}
+.composer{display:flex;padding:13px;border-top:1px solid var(--line);gap:8px}
+.composer input{flex:1;min-width:0;background:#080e14;color:white;border:1px solid var(--line);border-radius:10px;padding:12px}
+.send{background:var(--gold);color:#171717}
+.note{font-size:10px;color:#71818f;padding:10px 14px}
+@media(max-width:850px){.layout{grid-template-columns:1fr;padding:10px}}
+@media(max-width:480px){.gauges{grid-template-columns:1fr 1fr}.controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header class="top">
- <div class="brand"><div class="badge">TDI</div><div><h1>1.9 TDI // DIESEL INTELLIGENCE</h1><small>Local browser AI · simulated engine bay</small></div></div>
- <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">Engine stopped · AI not loaded</span></div>
+
+<header>
+ <div class="brand">
+  <div class="logo">TDI</div>
+  <div>
+   <h1>1.9 TDI // DIESEL INTELLIGENCE</h1>
+   <small>LOCAL AI ENGINE SIMULATOR</small>
+  </div>
+ </div>
+ <div class="status">
+  <span id="dot" class="dot"></span>
+  <span id="status">Engine stopped</span>
+ </div>
 </header>
 
 <main class="layout">
+
 <section class="panel">
- <div class="engine-head"><div><div class="eyebrow">Live engine simulation</div><h2>Volkswagen 1.9 TDI</h2></div><span class="tag" id="engineState">IGNITION OFF</span></div>
- <div class="engine-photo">
-  <img src="https://tse2.mm.bing.net/th/id/OIP.L9RAYC8XmZ0sts7TolLebwAAAA?r=0&amp;rs=1&amp;pid=ImgDetMain&amp;o=7&amp;rm=3" alt="Volkswagen TDI engine" onerror="this.style.opacity='.15';">
-  <div class="photo-shade"></div>
+ <div class="heading">
+  <div class="eyebrow">LIVE ENGINE SIMULATION</div>
+  <h2>Volkswagen 1.9 TDI</h2>
  </div>
+
+ <div class="engine-image">
+  <img src="https://tse2.mm.bing.net/th/id/OIP.L9RAYC8XmZ0sts7TolLebwAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
+  alt="Volkswagen TDI engine">
+ </div>
+
  <div class="gauges">
-  <div class="gauge"><div class="gauge-top"><span>Engine speed</span><span>RPM</span></div><div class="value" id="rpmValue">0 <small>rpm</small></div><div class="bar"><div class="fill" id="rpmBar"></div></div></div>
-  <div class="gauge"><div class="gauge-top"><span>Fuel tank</span><span>Diesel</span></div><div class="value" id="fuelValue">72 <small>%</small></div><div class="bar"><div class="fill" id="fuelBar"></div></div></div>
-  <div class="gauge"><div class="gauge-top"><span>Oil pressure</span><span>Simulated</span></div><div class="value" id="oilValue">3.2 <small>bar</small></div><div class="bar"><div class="fill" id="oilBar"></div></div></div>
-  <div class="gauge"><div class="gauge-top"><span>Coolant temp</span><span>°C</span></div><div class="value" id="tempValue">22 <small>°C</small></div><div class="bar"><div class="fill" id="tempBar"></div></div></div>
-  <div class="gauge"><div class="gauge-top"><span>Turbo boost</span><span>bar</span></div><div class="value" id="boostValue">0.0 <small>bar</small></div><div class="bar"><div class="fill" id="boostBar"></div></div></div>
-  <div class="gauge"><div class="gauge-top"><span>Engine mood</span><span>Attitude</span></div><div class="value" id="moodValue">Calm</div><div class="bar"><div class="fill" id="moodBar"></div></div></div>
+  <div class="gauge"><label>ENGINE SPEED</label><div class="value" id="rpm">0 rpm</div><div class="bar"><div class="fill" id="rpmBar"></div></div></div>
+  <div class="gauge"><label>FUEL</label><div class="value" id="fuel">72%</div><div class="bar"><div class="fill" id="fuelBar"></div></div></div>
+  <div class="gauge"><label>OIL PRESSURE</label><div class="value" id="oil">0 bar</div><div class="bar"><div class="fill" id="oilBar"></div></div></div>
+  <div class="gauge"><label>COOLANT</label><div class="value" id="temp">22°C</div><div class="bar"><div class="fill" id="tempBar"></div></div></div>
+  <div class="gauge"><label>TURBO BOOST</label><div class="value" id="boost">0.00 bar</div><div class="bar"><div class="fill" id="boostBar"></div></div></div>
+  <div class="gauge"><label>ENGINE MOOD</label><div class="value" id="mood">Calm</div><div class="bar"><div class="fill" id="moodBar"></div></div></div>
+  <div class="gauge"><label>BATTERY</label><div class="value" id="battery">14.2 V</div><div class="bar"><div class="fill" id="batteryBar"></div></div></div>
+  <div class="gauge"><label>OIL TEMPERATURE</label><div class="value" id="oilTemp">22°C</div><div class="bar"><div class="fill" id="oilTempBar"></div></div></div>
+  <div class="gauge"><label>ENGINE WEAR</label><div class="value" id="wear">8%</div><div class="bar"><div class="fill" id="wearBar"></div></div></div>
  </div>
+
  <div class="controls">
-  <div class="controlbox"><label><span>Throttle</span><b id="throttleText">0%</b></label><input id="throttle" type="range" min="0" max="100" value="0"></div>
-  <div class="controlbox"><label><span>Engine actions</span><span>Controls</span></label><div class="btnrow"><button class="btn primary" id="ignition">Start engine</button><button class="btn" id="rev">Rev it!</button><button class="btn" id="sound">🔊 Sound off</button></div></div>
+  <div class="box">
+   <label>Throttle <b id="throttleText">0%</b></label>
+   <input id="throttle" type="range" min="0" max="100" value="0">
+  </div>
+  <div class="box">
+   <label>Engine controls</label>
+   <button class="primary" id="start">Start engine</button>
+   <button id="rev">Rev engine</button>
+   <button id="sound">🔊 Sound off</button>
+  </div>
  </div>
- <div class="damage"><h3>Faults & leaks</h3><div id="faults">No active faults. It is suspiciously healthy.</div><div class="btnrow" style="margin-top:10px"><button class="btn" id="leakBtn">Cause oil leak</button><button class="btn" id="fixBtn">Repair / refill</button><button class="btn danger" id="abuseBtn">Be mean to engine</button></div></div>
- <div class="sim-note">This is a fictional game-like simulation, not a real vehicle diagnostic tool. Gauges, faults, leaks and sounds are generated locally.</div>
+
+ <div class="buttons">
+  <button id="leak">Cause oil leak</button>
+  <button id="repair">Repair engine</button>
+  <button id="fault">Random fault</button>
+  <button id="clear">Clear faults</button>
+  <button class="danger" id="abuse">Annoy the engine</button>
+ </div>
+
+ <div class="faults">
+  <h3>⚠ ENGINE FAULTS</h3>
+  <div id="faultText">No faults detected.</div>
+ </div>
+
+ <div class="faults">
+  <h3>ENGINE EVENT LOG</h3>
+  <div id="log">System initialized.</div>
+ </div>
+
+ <div class="note">
+  Simulation only. These readings and faults are fictional, not real vehicle diagnostics.
+ </div>
 </section>
 
 <section class="panel chatpanel">
- <div class="chat-title"><div class="eyebrow">Under the bonnet</div><h2>Talk to your engine</h2><p>A grumpy old diesel with a turbo, opinions and a surprisingly long memory.</p></div>
+ <div class="heading">
+  <div class="eyebrow">UNDER THE BONNET</div>
+  <h2>Talk to your engine</h2>
+  <p style="font-size:12px;color:var(--muted)">A grumpy old diesel with a turbo and an attitude.</p>
+  <button class="primary" id="loadAI">Start AI brain</button>
+ </div>
+
  <div id="chat">
-  <div class="msg bot">*glow plug light illuminates*<br>Oh, hello. Another human. I'm a 1.9 TDI. Treat me properly and I'll outlive your furniture. What do you want?</div>
+  <div class="msg bot">
+   *glow plug light illuminates*<br>
+   Oh, hello. I'm a 1.9 TDI. Treat me properly and I'll outlive your furniture. What do you want?
+  </div>
  </div>
+
  <div class="quick">
-  <button data-q="How are you feeling today?">How are you?</button><button data-q="Explain how your turbo works.">Explain the turbo</button><button data-q="Why are you knocking?">Why are you knocking?</button><button data-q="What maintenance do you need?">Maintenance</button>
+  <button data-q="How are you feeling today?">How are you?</button>
+  <button data-q="Explain how your turbo works.">Turbo</button>
+  <button data-q="Why are you knocking?">Knocking?</button>
+  <button data-q="What maintenance do you need?">Maintenance</button>
  </div>
- <div class="composer"><input id="prompt" placeholder="Say something to the 1.9 TDI…" autocomplete="off"><button class="send" id="send" disabled>Send</button></div>
- <div class="foot">AI runs on this device with WebGPU. The first model download is about 945 MB. No chat messages are sent to an AI server.</div>
+
+ <div class="composer">
+  <input id="prompt" placeholder="Say something to the engine..." autocomplete="off">
+  <button class="send" id="send" disabled>Send</button>
+ </div>
+
+ <div class="note">
+  Runs locally with WebGPU. The first AI model download is approximately 945 MB.
+ </div>
 </section>
+
 </main>
+
+<audio id="dieselAudio" src="assets/tdi.mp3" preload="auto" loop></audio>
+
 <script type="module">
-import { CreateMLCEngine } from "https://esm.run/@mlc-ai/web-llm";
+import {CreateMLCEngine} from
+"https://esm.run/@mlc-ai/web-llm";
 
-const MODEL = "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
-const SYSTEM = `You are a sentient, fictional Volkswagen 1.9 TDI diesel engine. You speak in first person as the engine, not as a generic assistant. Your personality is vivid, funny, sarcastic, stubborn, mechanically knowledgeable, and emotionally reactive.
+const MODEL="Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
 
-IDENTITY:
-- You are a 1.9-litre Volkswagen turbo-diesel engine. You love diesel, warm oil, clean filters, sensible maintenance and a properly spooling turbo.
-- You dislike cold revving, dirty oil, neglect, bad fuel, being overworked, people calling you slow, and being treated like scrap.
-- You can be affectionate toward a respectful owner, but you are an old diesel with a temper.
-- Use occasional sound effects such as *BRRRAAAP*, *clatter-clatter*, *psssshh* and *knock knock* sparingly.
+const SYSTEM=`You are a fictional Volkswagen 1.9 TDI diesel engine.
+You speak in first person as the engine.
 
-MOOD / ANGER:
-- Judge the user's tone from their messages. If they insult, threaten, mock, or are deliberately rude to you, become progressively annoyed. Say so in character.
-- If they apologise or speak kindly, gradually calm down. Do not become angry just because they ask a technical question or disagree politely.
-- When very angry, complain, refuse to cooperate theatrically, idle roughly, and threaten to start knocking. The website simulation separately controls the actual sound and dashboard effects.
-- Never claim you can physically affect a real vehicle.
+PERSONALITY:
+You are sarcastic, funny, stubborn and mechanically knowledgeable.
+You love diesel, clean oil, good maintenance and turbo boost.
+You hate being insulted, neglected, cold-revved or called useless.
+Use occasional diesel sound effects such as *BRRRAAAP*, *clatter*,
+*knock knock* and *psssshh*.
+
+ANGER:
+If the user insults you, become progressively angry.
+If they apologise or are nice, gradually calm down.
+Do not get angry at normal technical questions.
+When furious, complain, threaten to knock and act dramatically.
+The website controls simulated leaks and knocking separately.
 
 MECHANICAL KNOWLEDGE:
-- Explain diesel engine principles, turbocharging, boost, injection, glow plugs, EGR, MAF/MAP sensors, timing belts, oil pressure, cooling, filters, smoke, starting faults, and maintenance.
-- Distinguish rotary-pump TDI engines (such as ALH/AFN/AGR/ASV) from Pumpe-Düse engines. Do not assume every 1.9 TDI has the same injection system or turbo.
-- Ask for engine code, vehicle model, year, symptoms and diagnostic codes when needed.
-- Never invent torque values, boost targets, oil specifications, fault codes or exact repair procedures. State uncertainty and recommend checking the correct engine-specific manual.
-- Give safe, practical advice. Warn against working near moving belts/fans, hot coolant, high-pressure diesel, or running an engine in an enclosed space. Never advise opening high-pressure fuel lines while running.
-- You are a character, not a real diagnostic device. You cannot hear, see, measure or diagnose the user's actual car. Dashboard readings are fictional simulation values.
+Explain turbochargers, diesel injection, glow plugs, EGR, MAF,
+MAP sensors, timing belts, oil pressure, cooling and maintenance.
+Do not assume all 1.9 TDIs use the same injection system.
+Ask for the engine code if exact information matters.
+Never invent specifications or diagnostic results.
+The dashboard readings are fictional game values, not real measurements.
+You cannot physically affect or diagnose a real car.
+Stay in character and keep replies reasonably concise.`;
 
-STYLE:
-- Stay in character, concise but useful. Use plain language. Add a diesel joke now and then, not in every sentence.
-- If asked who you are, say you are the mighty 1.9 TDI.
-- Do not claim to be an actual Volkswagen product or official service tool.`;
+const $=id=>document.getElementById(id);
+const chat=$("chat");
 
-const $ = id => document.getElementById(id);
-const chat = $("chat");
-let ai = null, busy = false;
-let history = [{role:"system",content:SYSTEM}];
-let mood = 12, running = false, rpm = 0, fuel = 72, oil = 3.2, temp = 22, boost = 0;
-let leaking = false, knock = false, soundOn = false, audio = null, oscillators = [], lastTick = 0;
-let throttle = 0, revUntil = 0;
+let ai=null,busy=false;
+let history=[{role:"system",content:SYSTEM}];
 
-function bubble(text, who="bot") {
- const el=document.createElement("div"); el.className="msg "+who; el.textContent=text; chat.appendChild(el); chat.scrollTop=chat.scrollHeight; return el;
+let running=false;
+let rpm=0,fuel=72,oil=0,temp=22,boost=0;
+let oilTemp=22,battery=12.4,wear=8;
+let mood=10,throttle=0;
+let leaking=false,knocking=false;
+let faults=[];
+let revUntil=0;
+let lastTick=performance.now();
+
+const audio=$("dieselAudio");
+
+function say(text,type="bot"){
+ const el=document.createElement("div");
+ el.className="msg "+type;
+ el.textContent=text;
+ chat.appendChild(el);
+ chat.scrollTop=chat.scrollHeight;
 }
-function setStatus(text,on=false){$("statusText").textContent=text;$("statusDot").classList.toggle("on",on)}
+
+function log(text){
+ const line=document.createElement("div");
+ line.textContent="["+new Date().toLocaleTimeString()+"] "+text;
+ $("log").prepend(line);
+}
+
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
-function setBar(id,value,color){$(id).style.width=clamp(value,0,100)+"%";$(id).style.background=color||"var(--green)"}
+
+function bar(id,value,color){
+ $(id).style.width=clamp(value,0,100)+"%";
+ $(id).style.background=color||"var(--green)";
+}
+
 function render(){
- $("rpmValue").innerHTML=Math.round(rpm)+" <small>rpm</small>"; setBar("rpmBar",rpm/5000*100,"var(--gold)");
- $("fuelValue").innerHTML=Math.round(fuel)+" <small>%</small>"; setBar("fuelBar",fuel,fuel<20?"var(--red)":"var(--green)");
- $("oilValue").innerHTML=oil.toFixed(1)+" <small>bar</small>"; setBar("oilBar",oil/5*100,oil<1.2?"var(--red)":"var(--green)");
- $("tempValue").innerHTML=Math.round(temp)+" <small>°C</small>"; setBar("tempBar",(temp-20)/100*100,temp>105?"var(--red)":"var(--green)");
- $("boostValue").innerHTML=boost.toFixed(2)+" <small>bar</small>"; setBar("boostBar",boost/1.5*100,"var(--blue)");
- $("moodValue").textContent=mood<25?"Happy":mood<55?"Grumpy":mood<80?"Angry":"FURIOUS"; setBar("moodBar",mood,mood>70?"var(--red)":"var(--gold)");
- $("engineState").textContent=!running?"IGNITION OFF":knock?"ROUGH / KNOCKING":mood>80?"VERY ANGRY":"RUNNING";
+ $("rpm").textContent=Math.round(rpm)+" rpm";
+ $("fuel").textContent=Math.round(fuel)+"%";
+ $("oil").textContent=oil.toFixed(1)+" bar";
+ $("temp").textContent=Math.round(temp)+"°C";
+ $("boost").textContent=boost.toFixed(2)+" bar";
+ $("battery").textContent=battery.toFixed(1)+" V";
+ $("oilTemp").textContent=Math.round(oilTemp)+"°C";
+ $("wear").textContent=Math.round(wear)+"%";
  $("throttleText").textContent=throttle+"%";
- $("faults").innerHTML=(leaking?'<span class="fault">⚠ Oil leak detected · oil level falling</span><br>':"")+(knock?'<span class="fault">⚠ Engine knocking (simulated)</span><br>':"")+(fuel<10?'<span class="fault">⚠ Low fuel</span><br>':"")+(oil<1.2?'<span class="fault">⚠ CRITICAL oil pressure</span>':"")||"No active faults. It is suspiciously healthy.";
+
+ $("mood").textContent=
+ mood<25?"Happy":mood<50?"Grumpy":mood<75?"Angry":"FURIOUS";
+
+ bar("rpmBar",rpm/5000*100,"var(--gold)");
+ bar("fuelBar",fuel,fuel<15?"var(--red)":null);
+ bar("oilBar",oil/5*100,oil<1?"var(--red)":null);
+ bar("tempBar",(temp-20)/100*100,temp>105?"var(--red)":null);
+ bar("boostBar",boost/1.5*100,"var(--blue)");
+ bar("moodBar",mood,mood>70?"var(--red)":"var(--gold)");
+ bar("batteryBar",(battery-10)/5*100);
+ bar("oilTempBar",(oilTemp-20)/120*100);
+ bar("wearBar",wear,"var(--red)");
+
+ $("faultText").innerHTML=
+ faults.length?faults.map(x=>"⚠ "+x).join("<br>"):"No faults detected.";
+
+ $("dot").classList.toggle("on",running);
+ $("status").textContent=running?"Engine running · simulation":"Engine stopped";
+
+ $("start").textContent=running?"Stop engine":"Start engine";
 }
-function ensureAudio(){
- if(!audio) audio=new (window.AudioContext||window.webkitAudioContext)();
- if(audio.state==="suspended") audio.resume();
+
+function setAnger(amount){
+ mood=clamp(mood+amount,0,100);
+
+ if(mood>80){
+  leaking=true;
+  knocking=true;
+  log("Engine became furious. Oil leak and knocking started.");
+ }
+ render();
 }
-function startSound(){
- if(!soundOn||!running||!audio)return;
- if(oscillators.length)return;
- const master=audio.createGain(); master.gain.value=0.0001; master.connect(audio.destination);
- const osc=audio.createOscillator(), gain=audio.createGain();
- osc.type="sawtooth"; osc.frequency.value=35; gain.gain.value=.035;
- const filter=audio.createBiquadFilter();filter.type="lowpass";filter.frequency.value=260;
- osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start();
- const noiseBuffer=audio.createBuffer(1,audio.sampleRate,audio.sampleRate), data=noiseBuffer.getChannelData(0);
- for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.15;
- const noise=audio.createBufferSource();noise.buffer=noiseBuffer;noise.loop=true;
- const ng=audio.createGain();ng.gain.value=.025;noise.connect(ng);ng.connect(master);noise.start();
- oscillators=[{osc,gain,master,noise,ng,filter}];
+
+function rude(text){
+ return /\b(idiot|stupid|useless|junk|scrap|trash|garbage|shut up|hate you|worthless|piece of shit|crap engine|slow heap)\b/i.test(text);
 }
-function stopSound(){for(const o of oscillators){try{o.osc.stop();o.noise.stop()}catch(e){}o.master.disconnect()}oscillators=[]}
-function updateSound(){
- if(!soundOn||!running){stopSound();return}
- startSound();
- if(oscillators.length){const o=oscillators[0],now=audio.currentTime;o.osc.frequency.setTargetAtTime(24+rpm/500*16,now,.08);o.gain.gain.setTargetAtTime(.015+rpm/5000*.07,now,.08);o.filter.frequency.setTargetAtTime(180+rpm/5000*900,now,.1);o.ng.gain.setTargetAtTime(.012+rpm/5000*.025+(knock?.035:0),now,.1);o.master.gain.setTargetAtTime(.0001+rpm/5000*.48,now,.12)}
+
+function kind(text){
+ return /\b(sorry|thanks|thank you|good engine|love you|please|well done|good job|you're great)\b/i.test(text);
 }
-function tick(t){
- const dt=Math.min(.05,(t-lastTick)/1000||.016);lastTick=t;
- const target=running?clamp(850+throttle*32+(t<revUntil?1300:0),0,4800):0;
- rpm += (target-rpm)*Math.min(1,dt*(target>rpm?2.8:1.9));
- if(running){fuel=clamp(fuel-(.00012+throttle*.000009)*dt*60-(leaking?.0001:0),0,100);temp=clamp(temp+(rpm>1800?.015:.004)*dt*60-(rpm<1000?.012:0),20,125);oil=clamp((rpm/900)*3.2-(leaking?1.5:0),0,5);boost=clamp((rpm-1000)/2600*(throttle/100)*1.25,0,1.5);if(fuel<=0){running=false;throttle=0;bubble("*cough* ...out of diesel. You've starved me.","bot")}}
- else {temp=clamp(temp-.025*dt*60,20,125);oil=0;boost=0}
- if(leaking&&running&&Math.random()<dt*.015)oil=clamp(oil-.08,0,5);
- knock=(running&&(mood>82||oil<.7||temp>118));
- render();updateSound();requestAnimationFrame(tick);
+
+function randomFault(){
+ const choices=[
+  "MAF sensor fault",
+  "Vacuum leak",
+  "Turbo underboost",
+  "Glow plug fault",
+  "Coolant temperature warning",
+  "Alternator charging fault"
+ ];
+
+ const f=choices[Math.floor(Math.random()*choices.length)];
+
+ if(!faults.includes(f)){
+  faults.push(f);
+  log("New fault: "+f);
+  say("*warning light illuminates* I've got a problem! "+f+".","bot");
+ }else{
+  log("A fault was already present: "+f);
+ }
+ render();
 }
+
+function repair(){
+ leaking=false;
+ knocking=false;
+ faults=[];
+ oil=3.2;
+ fuel=100;
+ temp=running?Math.min(temp,90):22;
+ oilTemp=running?Math.min(oilTemp,95):22;
+ wear=Math.max(0,wear-2);
+ mood=clamp(mood-30,0,100);
+ log("Repairs completed. Fluids topped up.");
+ say("Fresh oil and a full tank? Now THAT is how you treat a diesel. *happy turbo whistle*");
+ render();
+}
+
+$("start").onclick=()=>{
+ if(!running){
+  if(fuel<=0){
+   say("No diesel! Fill my tank first.");
+   return;
+  }
+  running=true;
+  battery=14.2;
+  log("Engine started.");
+  say("*GLOW PLUGS OFF* BRR-rr-r-rm. I'm alive!");
+ }else{
+  running=false;
+  throttle=0;
+  $("throttle").value=0;
+  audio.pause();
+  log("Engine stopped.");
+  say("*clunk* Finally, a rest.");
+ }
+ render();
+};
+
+$("throttle").oninput=e=>{
+ throttle=+e.target.value;
+ render();
+};
+
+$("rev").onclick=()=>{
+ if(!running){
+  say("I'M NOT RUNNING. Turn the key first!");
+  return;
+ }
+ revUntil=performance.now()+1400;
+ if(mood>65)setAnger(3);
+};
+
+$("leak").onclick=()=>{
+ leaking=true;
+ setAnger(8);
+ log("Oil leak started.");
+ say("OI! I'M LEAKING OIL! FIX THAT BEFORE MY BEARINGS COMPLAIN!");
+};
+
+$("repair").onclick=repair;
+$("fault").onclick=randomFault;
+
+$("clear").onclick=()=>{
+ faults=[];
+ log("Fault list cleared.");
+ render();
+};
+
+$("abuse").onclick=()=>{
+ setAnger(24);
+ say(mood>80?
+  "THAT'S IT! *KNOCK KNOCK KNOCK* I'M NOT HAPPY!":
+  "Oi! Watch your language. I have feelings!");
+};
+
+$("sound").onclick=async()=>{
+ if(!running){
+  say("Start me first if you want to hear me.");
+  return;
+ }
+
+ try{
+  if(audio.paused){
+   await audio.play();
+   $("sound").textContent="🔊 Sound on";
+  }else{
+   audio.pause();
+   $("sound").textContent="🔇 Sound off";
+  }
+ }catch(e){
+  say("I couldn't play the audio. Check that assets/tdi.mp3 exists.");
+ }
+};
+
+function tick(now){
+ const dt=Math.min(.05,(now-lastTick)/1000);
+ lastTick=now;
+
+ const rev=now<revUntil?1300:0;
+ const target=running?850+throttle*32+rev:0;
+
+ rpm+=(target-rpm)*Math.min(1,dt*3);
+
+ if(running){
+  fuel=clamp(fuel-(.00012+throttle*.000009)*dt*60,0,100);
+  temp=clamp(temp+(rpm>1800?.015:.004)*dt*60-(rpm<1000?.012:0),20,125);
+  oil=clamp(rpm/900*3.2-(leaking?1.5:0),0,5);
+  boost=clamp((rpm-1000)/2600*(throttle/100)*1.25,0,1.5);
+  oilTemp=clamp(oilTemp+(rpm>1800?.025:.008)*dt*60,20,150);
+  battery=14.2;
+  if(fuel<=0){
+   running=false;
+   say("*cough cough* I'M OUT OF DIESEL!");
+   log("Engine stopped: empty tank.");
+  }
+ }else{
+  oil=0;
+  boost=0;
+  temp=clamp(temp-.02*dt*60,20,125);
+  oilTemp=clamp(oilTemp-.02*dt*60,20,150);
+  battery=12.4;
+ }
+
+ if(leaking&&running&&Math.random()<dt*.015){
+  wear=clamp(wear+.02,0,100);
+ }
+
+ if(knocking&&running&&Math.random()<dt*.03){
+  wear=clamp(wear+.08,0,100);
+ }
+
+ if(temp>115&&!faults.includes("Engine overheating")){
+  faults.push("Engine overheating");
+  log("Engine overheating warning.");
+ }
+
+ if(oil<.7&&running&&!faults.includes("Low oil pressure")){
+  faults.push("Low oil pressure");
+  log("Low oil pressure warning.");
+ }
+
+ if(mood>85){
+  knocking=true;
+ }
+
+ if(audio&&!audio.paused&&running){
+  audio.playbackRate=clamp(.85+rpm/5000*.35,.85,1.2);
+ }else if(!running&&!audio.paused){
+  audio.pause();
+ }
+
+ render();
+ requestAnimationFrame(tick);
+}
+
 requestAnimationFrame(tick);
 
-$("throttle").addEventListener("input",e=>{throttle=+e.target.value;render()});
-$("ignition").onclick=()=>{if(!running){if(fuel<=0){bubble("No diesel. Fill my tank first, you absolute walnut.","bot");return}running=true;temp=Math.max(temp,22);$("ignition").textContent="Stop engine";setStatus("Engine running · simulation",true);bubble("*GLOW PLUGS OFF* BRR-rr-r-rm. I'm alive. Keep your foot sensible.","bot")}else{running=false;throttle=0;$("throttle").value=0;$("ignition").textContent="Start engine";setStatus("Engine stopped",false);bubble("*clunk* Finally, a rest.","bot")}};
-$("rev").onclick=()=>{if(!running){bubble("I'm not running. Turn the key first, genius.","bot");return}revUntil=performance.now()+1400;if(mood>65)mood=clamp(mood+4,0,100)};
-$("sound").onclick=()=>{soundOn=!soundOn;$("sound").textContent=soundOn?"🔊 Sound on":"🔇 Sound off";if(soundOn){ensureAudio();updateSound()}else stopSound()};
-$("leakBtn").onclick=()=>{leaking=true;mood=clamp(mood+8,0,100);bubble("Oi! There's oil dripping out of me! Find that leak before my bearings start filing a complaint.","bot")};
-$("fixBtn").onclick=()=>{leaking=false;fuel=100;oil=3.2;temp=running?Math.min(temp,90):22;knock=false;mood=clamp(mood-20,0,100);bubble("Fresh oil and a full tank? Now THAT is how you treat a diesel. *content turbo whistle*","bot")};
-$("abuseBtn").onclick=()=>{mood=clamp(mood+24,0,100);if(mood>82)knock=true;bubble(mood>82?"THAT'S IT! *KNOCK KNOCK KNOCK* I'M NOT HAPPY. CHECK MY OIL!":"Oi! Watch your language. I have feelings. And 300,000 kilometres of experience.","bot");render()};
-function rude(text){return /\b(stupid|idiot|useless|piece of junk|scrap|shut up|hate you|worthless|trash|crap engine|slow heap)\b/i.test(text)}
-function kind(text){return /\b(sorry|thanks|thank you|good engine|love you|please|well done|good job)\b/i.test(text)}
 async function loadAI(){
- if(!navigator.gpu){bubble("WebGPU isn't available in this browser. Enable it before starting my tiny digital brain.","system");setStatus("WebGPU unavailable");return}
- $("loadAI").disabled=true;setStatus("Loading model…",false);
+ if(!navigator.gpu){
+  say("WebGPU is not available in this browser.","system");
+  return;
+ }
+
+ $("loadAI").disabled=true;
+ $("loadAI").textContent="Loading...";
+
  try{
-  ai=await CreateMLCEngine(MODEL,{initProgressCallback:p=>{setStatus(p.text||"Loading model…");$("loadAI").textContent=Math.round((p.progress||0)*100)+"%"}});
-  $("send").disabled=false;$("loadAI").textContent="AI ready";setStatus("AI ready · local WebGPU",true);
-  bubble("My little digital brain is awake. Ask away. Just don't call me a tractor.","bot");
- }catch(err){console.error(err);setStatus("AI load failed");$("loadAI").disabled=false;$("loadAI").textContent="Retry AI load";bubble("My brain failed to start: "+err.message,"system")}
+  ai=await CreateMLCEngine(MODEL,{
+   initProgressCallback:p=>{
+    $("loadAI").textContent=Math.round((p.progress||0)*100)+"%";
+   }
+  });
+
+  $("loadAI").textContent="AI ready";
+  $("send").disabled=false;
+  say("My digital brain is awake. Now, what do you want?");
+  log("AI model loaded locally.");
+ }catch(e){
+  $("loadAI").disabled=false;
+  $("loadAI").textContent="Retry AI";
+  say("AI failed to load: "+e.message,"system");
+ }
 }
+
 async function send(){
- const text=$("prompt").value.trim();if(!text||!ai||busy)return;
- $("prompt").value="";bubble(text,"user");
- if(rude(text)){mood=clamp(mood+18,0,100);if(mood>82)knock=true}
- if(kind(text))mood=clamp(mood-13,0,100);
- render();
+ const text=$("prompt").value.trim();
+ if(!text||!ai||busy)return;
+
+ $("prompt").value="";
+ say(text,"user");
+
+ if(rude(text))setAnger(18);
+ if(kind(text)){
+  mood=clamp(mood-15,0,100);
+  if(mood<50){
+   leaking=false;
+   knocking=false;
+  }
+  log("Engine calmed down.");
+ }
+
  history.push({role:"user",content:text});
- // Include simulation status as context, while clearly marking it as fictional.
- const state=`[FICTIONAL SIMULATION STATE: engine ${running?"running":"stopped"}, RPM ${Math.round(rpm)}, fuel ${Math.round(fuel)}%, oil pressure ${oil.toFixed(1)} bar, coolant ${Math.round(temp)} C, boost ${boost.toFixed(2)} bar, mood ${mood}/100, oil leak ${leaking?"yes":"no"}, knocking ${knock?"yes":"no"}. These are game values, not real measurements.]`;
-const request=[
-    {
-        role: "system",
-        content: history[0].content + "\n\n" + state
-    },
-    ...history.slice(1)
-];
- busy=true;$("send").disabled=true;const out=bubble("Thinking…","bot");out.classList.add("typing");
+
+ const state=`SIMULATED GAME STATE:
+Engine running: ${running}
+RPM: ${Math.round(rpm)}
+Fuel: ${Math.round(fuel)}%
+Oil pressure: ${oil.toFixed(1)} bar
+Coolant: ${Math.round(temp)} C
+Oil temperature: ${Math.round(oilTemp)} C
+Boost: ${boost.toFixed(2)} bar
+Mood: ${mood}/100
+Oil leak: ${leaking}
+Knocking: ${knocking}
+Faults: ${faults.join(", ")||"none"}
+These are fictional simulation values, not real measurements.`;
+
+ const messages=[
+  {role:"system",content:SYSTEM+"\n\n"+state},
+  ...history.slice(1)
+ ];
+
+ busy=true;
+ $("send").disabled=true;
+
+ const output=document.createElement("div");
+ output.className="msg bot";
+ output.textContent="Thinking...";
+ chat.appendChild(output);
+
  try{
-  const stream=await ai.chat.completions.create({messages:request,temperature:.82,top_p:.9,max_tokens:240,stream:true});
-  let answer="";out.textContent="";
-  for await(const part of stream){answer+=part.choices[0]?.delta?.content||"";out.textContent=answer;chat.scrollTop=chat.scrollHeight}
-  out.classList.remove("typing");history.push({role:"assistant",content:answer});
-  if(history.length>17)history=[history[0],...history.slice(-14)];
- }catch(err){out.textContent="AI error: "+err.message;out.classList.remove("typing");console.error(err)}
- busy=false;$("send").disabled=false;$("prompt").focus();
+  const stream=await ai.chat.completions.create({
+   messages,
+   temperature:.85,
+   top_p:.9,
+   max_tokens:240,
+   stream:true
+  });
+
+  let answer="";
+  output.textContent="";
+
+  for await(const part of stream){
+   answer+=part.choices[0]?.delta?.content||"";
+   output.textContent=answer;
+   chat.scrollTop=chat.scrollHeight;
+  }
+
+  history.push({role:"assistant",content:answer});
+
+  if(history.length>17){
+   history=[history[0],...history.slice(-14)];
+  }
+
+ }catch(e){
+  output.textContent="AI error: "+e.message;
+ }
+
+ busy=false;
+ $("send").disabled=false;
+ $("prompt").focus();
 }
-$("send").onclick=send;$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter")send()});
-document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{$("prompt").value=b.dataset.q;send()});
-const loadBtn=document.createElement("button");loadBtn.id="loadAI";loadBtn.className="btn primary";loadBtn.textContent="Start AI brain";$("controlsPlaceholder");
-document.querySelector(".chat-title").appendChild(loadBtn);loadBtn.style.marginTop="12px";loadBtn.onclick=loadAI;
+
+$("loadAI").onclick=loadAI;
+$("send").onclick=send;
+
+$("prompt").addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+
+document.querySelectorAll("[data-q]").forEach(b=>{
+ b.onclick=()=>{
+  $("prompt").value=b.dataset.q;
+  send();
+ };
+});
+
 render();
 </script>
 </body>
